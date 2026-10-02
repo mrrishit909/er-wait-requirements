@@ -1,0 +1,161 @@
+# Step 3: requirements for a state "ER wait times" dashboard. spec.py checks every cited number against results/ and
+# builds docs/requirements.md and results/traceability.csv. Each evidence item is {file, where, column, value}.
+# Personas: a parent deciding tonight which ER to go to; an ED medical director benchmarking their department;
+# a state health department analyst watching access and behavioural-health care.
+
+requirements:
+  - id: REQ-01
+    title: A live feed for "where should I go now"
+    type: Data
+    priority: Must
+    stakeholders: [Parent choosing an ER tonight, Participating hospitals]
+    problem: >-
+      The parent needs today's wait. CMS publishes the median emergency department stay 295 days after its
+      measurement period ends, so the newest figure is 12.0 months old on the day this was written, and
+      left-without-being-seen data is 21.0 months old. No CMS measure can answer "now".
+    statement: >-
+      Participating emergency departments shall send their current median arrival-to-provider time and number of
+      patients waiting at least every 15 minutes, and the dashboard shall show how old each live figure is.
+    acceptance:
+      - Given a hospital's last live update is more than 30 minutes old, when the dashboard loads, then its live figure is hidden and "not current" is shown instead.
+      - In a 3-month pilot, at least 95% of live figures shown are under 15 minutes old.
+    target: Live figures under 15 minutes old (baseline 12.0 months for the CMS measure).
+    evidence:
+      - {file: latency.csv, where: {measure: OP_18b}, column: days_from_period_end_to_release, value: 295}
+      - {file: latency.csv, where: {measure: OP_18b}, column: months_old_on_2026_10_01, value: 12.0}
+      - {file: latency.csv, where: {measure: OP_22}, column: months_old_on_2026_10_01, value: 21.0}
+
+  - id: REQ-02
+    title: Compare a hospital only with hospitals of its size
+    type: Functional
+    priority: Must
+    stakeholders: [ED medical director, State analyst]
+    problem: >-
+      Median emergency department stays rise with volume: 120.0 minutes in low-volume departments, 166.0 in medium,
+      191.0 in high and 192.5 in very high. A single national ranking would mostly rank hospital size.
+    statement: >-
+      Every hospital's median stay shall be shown next to the median for its own CMS volume category, and any ranking
+      shall be within a volume category.
+    acceptance:
+      - Given a medium-volume hospital, when its page opens, then the comparison shows the medium-volume median (166 minutes) and not the national median.
+      - Given a list of hospitals, when it is sorted by wait, then hospitals of different volume categories are never ranked against each other.
+    target: 100% of comparisons within volume category.
+    evidence:
+      - {file: by_volume.csv, where: {volume: low}, column: median_minutes_op18b, value: 120.0}
+      - {file: by_volume.csv, where: {volume: medium}, column: median_minutes_op18b, value: 166.0}
+      - {file: by_volume.csv, where: {volume: high}, column: median_minutes_op18b, value: 191.0}
+      - {file: by_volume.csv, where: {volume: very high}, column: median_minutes_op18b, value: 192.5}
+
+  - id: REQ-03
+    title: Show psychiatric patients' time in the ED separately
+    type: Functional
+    priority: Should
+    stakeholders: [State analyst, ED medical director, People in a mental health crisis and their families]
+    problem: >-
+      Psychiatric and mental health patients spend a median 247.0 minutes in the ED before going home, against 148.0
+      for all patients. At the same hospital the gap is a median 83.0 extra minutes, and in 22.3% of the 3,023 hospitals
+      with both figures they wait at least twice as long. An overall average hides this.
+    statement: >-
+      The dashboard shall show the psychiatric median stay (OP-18c) beside the overall one (OP-18b) for every hospital
+      that reports it, and the difference between them.
+    acceptance:
+      - Given a hospital with both measures, when its page opens, then both medians and the difference in minutes are shown side by side.
+      - Given the state view, then the number of hospitals where psychiatric patients wait at least twice as long is shown (baseline 22.3%).
+    target: Psychiatric stays visible for all 3,023 reporting hospitals.
+    evidence:
+      - {file: distribution.csv, where: {measure: OP_18c}, column: median, value: 247.0}
+      - {file: distribution.csv, where: {measure: OP_18b}, column: median, value: 148.0}
+      - {file: psych_gap.csv, where: {}, column: median_extra_minutes, value: 83.0}
+      - {file: psych_gap.csv, where: {}, column: pct_at_least_double, value: 22.3}
+      - {file: psych_gap.csv, where: {}, column: hospitals_with_both, value: 3023}
+
+  - id: REQ-04
+    title: Say why a value is missing
+    type: Data
+    priority: Must
+    stakeholders: [Parent choosing an ER tonight, ED medical director]
+    problem: >-
+      577 hospitals have no median stay and 1,635 no psychiatric figure. The reasons differ: 1,004 have too few
+      psychiatric cases to report, and 172 are not in the CMS programmes that publish these measures. A blank cell
+      reads as "no wait" or "hiding something".
+    statement: >-
+      Wherever a measure is missing, the dashboard shall show CMS's reason in plain words, taken from the footnote code.
+    acceptance:
+      - Given a hospital with footnote 1 on OP-18c, when its page opens, then "too few patients to report" is shown in place of the number.
+      - Given the monthly data load, then 0 missing values are shown without a reason.
+    target: 100% of missing values explained (baseline 0%).
+    evidence:
+      - {file: coverage.csv, where: {measure: OP_18b}, column: not_available, value: 577}
+      - {file: coverage.csv, where: {measure: OP_18c}, column: not_available, value: 1635}
+      - {file: missing_reasons.csv, where: {measure: OP_18c, reason: "The number of cases/patients is too few to report."}, column: hospitals, value: 1004}
+      - {file: missing_reasons.csv, where: {measure: OP_18b, reason: "Data are shown only for hospitals that participate in the Inpatient Quality Reporting (IQR) and Outpatient Quality Reporting (OQR) programs."}, column: hospitals, value: 172}
+
+  - id: REQ-05
+    title: Label every figure with its period, and never mix periods
+    type: Non-functional (data integrity)
+    priority: Must
+    stakeholders: [All users]
+    problem: >-
+      Measures in the same release cover different years. ED stays end nine months later than left-without-being-seen
+      and volume, which reached release 568 days after their period against 295 for stays. A combined score would quietly
+      mix two different years.
+    statement: >-
+      Every number shall show the period it measures, and no figure shall combine measures from different periods.
+    acceptance:
+      - Given any figure on the dashboard, then its measurement period (start and end month) is shown beside it.
+      - Given a composite or ranking that uses more than one measure, then the build fails if the measures' periods differ, with 0 exceptions.
+    target: Period shown on 100% of figures.
+    evidence:
+      - {file: latency.csv, where: {measure: OP_22}, column: days_from_period_end_to_release, value: 568}
+      - {file: latency.csv, where: {measure: OP_18b}, column: days_from_period_end_to_release, value: 295}
+
+  - id: REQ-06
+    title: Show "left without being seen" as a rate, with its spread
+    type: Functional
+    priority: Should
+    stakeholders: [ED medical director, State analyst]
+    problem: >-
+      The median hospital loses 1% of patients before they are seen, but one in ten loses 4% or more. As a single state
+      average the outliers disappear.
+    statement: >-
+      Each hospital's left-without-being-seen rate shall be shown with the state's 10th-90th percentile range for its
+      volume category.
+    acceptance:
+      - Given a hospital at or above the 90th percentile (4%), when its page opens, then it is marked "among the highest 10%".
+    target: Outliers flagged for every reporting hospital.
+    evidence:
+      - {file: distribution.csv, where: {measure: OP_22}, column: median, value: 1.0}
+      - {file: distribution.csv, where: {measure: OP_22}, column: p90, value: 4.0}
+
+  - id: REQ-07
+    title: A state comparison view
+    type: Functional
+    priority: Could
+    stakeholders: [State analyst]
+    problem: >-
+      State medians of the ED stay run from 105.0 minutes (North Dakota) to 241.0 (Maryland), more than double.
+    statement: The dashboard shall show each state's median ED stay with the number of hospitals behind it.
+    acceptance:
+      - Given the state view, then states with fewer than 10 reporting hospitals are listed separately and not ranked.
+    target: All states with 10 or more reporting hospitals ranked.
+    evidence:
+      - {file: states.csv, where: {state: ND}, column: median_minutes_op18b, value: 105.0}
+      - {file: states.csv, where: {state: MD}, column: median_minutes_op18b, value: 241.0}
+
+rejected:
+  - id: REJ-01
+    title: One national league table of ER waits
+    reason: >-
+      Waits follow department size (120.0 minutes in low-volume EDs against 192.5 in very-high-volume ones), so a
+      national table would rank size, not performance. REQ-02 replaces it.
+    evidence:
+      - {file: by_volume.csv, where: {volume: low}, column: median_minutes_op18b, value: 120.0}
+      - {file: by_volume.csv, where: {volume: very high}, column: median_minutes_op18b, value: 192.5}
+  - id: REJ-02
+    title: Head-CT timeliness (OP-23) as a headline measure
+    reason: >-
+      68.0% of hospitals have no OP-23 value, and only 1,492 report it. A headline measure missing for two in three
+      hospitals would mislead.
+    evidence:
+      - {file: coverage.csv, where: {measure: OP_23}, column: pct_not_available, value: 68.0}
+      - {file: coverage.csv, where: {measure: OP_23}, column: with_a_number, value: 1492}

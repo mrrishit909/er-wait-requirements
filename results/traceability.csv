@@ -1,0 +1,23 @@
+requirement,priority,type,evidence_file,row,column,value,acceptance_criteria
+REQ-01,Must,Data,latency.csv,measure = OP_18b,days_from_period_end_to_release,295.0,2
+REQ-01,Must,Data,latency.csv,measure = OP_18b,months_old_on_2026_10_01,12.0,2
+REQ-01,Must,Data,latency.csv,measure = OP_22,months_old_on_2026_10_01,21.0,2
+REQ-02,Must,Functional,by_volume.csv,volume = low,median_minutes_op18b,120.0,2
+REQ-02,Must,Functional,by_volume.csv,volume = medium,median_minutes_op18b,166.0,2
+REQ-02,Must,Functional,by_volume.csv,volume = high,median_minutes_op18b,191.0,2
+REQ-02,Must,Functional,by_volume.csv,volume = very high,median_minutes_op18b,192.5,2
+REQ-03,Should,Functional,distribution.csv,measure = OP_18c,median,247.0,2
+REQ-03,Should,Functional,distribution.csv,measure = OP_18b,median,148.0,2
+REQ-03,Should,Functional,psych_gap.csv,the only row,median_extra_minutes,83.0,2
+REQ-03,Should,Functional,psych_gap.csv,the only row,pct_at_least_double,22.3,2
+REQ-03,Should,Functional,psych_gap.csv,the only row,hospitals_with_both,3023.0,2
+REQ-04,Must,Data,coverage.csv,measure = OP_18b,not_available,577.0,2
+REQ-04,Must,Data,coverage.csv,measure = OP_18c,not_available,1635.0,2
+REQ-04,Must,Data,missing_reasons.csv,"measure = OP_18c, reason = The number of cases/patients is too few to report.",hospitals,1004.0,2
+REQ-04,Must,Data,missing_reasons.csv,"measure = OP_18b, reason = Data are shown only for hospitals that participate in the Inpatient Quality Reporting (IQR) and Outpatient Quality Reporting (OQR) programs.",hospitals,172.0,2
+REQ-05,Must,Non-functional (data integrity),latency.csv,measure = OP_22,days_from_period_end_to_release,568.0,2
+REQ-05,Must,Non-functional (data integrity),latency.csv,measure = OP_18b,days_from_period_end_to_release,295.0,2
+REQ-06,Should,Functional,distribution.csv,measure = OP_22,median,1.0,1
+REQ-06,Should,Functional,distribution.csv,measure = OP_22,p90,4.0,1
+REQ-07,Could,Functional,states.csv,state = ND,median_minutes_op18b,105.0,1
+REQ-07,Could,Functional,states.csv,state = MD,median_minutes_op18b,241.0,1
