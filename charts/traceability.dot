@@ -1,0 +1,28 @@
+digraph T {
+  graph [bgcolor="#0b0b0b", rankdir=LR, nodesep=0.12, ranksep=1.6];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12, fontcolor="#f2f2f0", color="#3a3a3a"];
+  edge [color="#5a5a58", arrowhead=none];
+  "REQ-01" [label="REQ-01  Must\nA live feed for 'where should I go now'", fillcolor="#4a2414"];
+  "REQ-01" -> "latency.csv";
+  "REQ-02" [label="REQ-02  Must\nCompare a hospital only with hospitals of its size", fillcolor="#4a2414"];
+  "REQ-02" -> "by_volume.csv";
+  "REQ-03" [label="REQ-03  Should\nShow psychiatric patients' time in the ED separately", fillcolor="#1f3b5c"];
+  "REQ-03" -> "distribution.csv";
+  "REQ-03" -> "psych_gap.csv";
+  "REQ-04" [label="REQ-04  Must\nSay why a value is missing", fillcolor="#4a2414"];
+  "REQ-04" -> "coverage.csv";
+  "REQ-04" -> "missing_reasons.csv";
+  "REQ-05" [label="REQ-05  Must\nLabel every figure with its period, and never mix periods", fillcolor="#4a2414"];
+  "REQ-05" -> "latency.csv";
+  "REQ-06" [label="REQ-06  Should\nShow 'left without being seen' as a rate, with its spread", fillcolor="#1f3b5c"];
+  "REQ-06" -> "distribution.csv";
+  "REQ-07" [label="REQ-07  Could\nA state comparison view", fillcolor="#2a2a2a"];
+  "REQ-07" -> "states.csv";
+  "by_volume.csv" [label="results/by_volume.csv", fillcolor="#141414", fontname="Menlo", fontsize=11];
+  "coverage.csv" [label="results/coverage.csv", fillcolor="#141414", fontname="Menlo", fontsize=11];
+  "distribution.csv" [label="results/distribution.csv", fillcolor="#141414", fontname="Menlo", fontsize=11];
+  "latency.csv" [label="results/latency.csv", fillcolor="#141414", fontname="Menlo", fontsize=11];
+  "missing_reasons.csv" [label="results/missing_reasons.csv", fillcolor="#141414", fontname="Menlo", fontsize=11];
+  "psych_gap.csv" [label="results/psych_gap.csv", fillcolor="#141414", fontname="Menlo", fontsize=11];
+  "states.csv" [label="results/states.csv", fillcolor="#141414", fontname="Menlo", fontsize=11];
+}
