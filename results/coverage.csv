@@ -1,0 +1,8 @@
+measure,hospitals_listed,with_a_number,with_a_category,not_available,pct_not_available
+EDV,4658,0,3826,832,17.9
+OP_18a,4658,4052,0,606,13.0
+OP_18b,4658,4081,0,577,12.4
+OP_18c,4658,3023,0,1635,35.1
+OP_18d,4658,2364,0,2294,49.2
+OP_22,4658,3821,0,837,18.0
+OP_23,4658,1492,0,3166,68.0

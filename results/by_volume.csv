@@ -1,0 +1,5 @@
+volume,hospitals,median_minutes_op18b,median_pct_left_unseen
+low,1608,120.0,1.0
+medium,911,166.0,2.0
+high,551,191.0,2.0
+very high,702,192.5,2.0
